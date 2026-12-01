@@ -14,7 +14,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - run: gradle assembleDebug --no-daemon
+      - name: Build debug APK (retries on network errors)
+        run: |
+          for i in 1 2 3; do
+            gradle assembleDebug --no-daemon && exit 0
+            echo "Attempt $i failed, retrying in 30s..."; sleep 30
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: buckshot-port-debug-apk
